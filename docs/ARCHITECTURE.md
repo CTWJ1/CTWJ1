@@ -29,7 +29,7 @@ Grouped by feature, so everything about one thing lives in one folder.
 src/
 ├── app/
 │   ├── App.tsx              routes
-│   ├── providers.tsx        auth, data, theme providers
+│   ├── providers.tsx        data provider + router (picks the repository)
 │   └── routes.ts            path constants
 ├── components/
 │   ├── ui/                  Button, Card, Input, Slider, Sheet, Toast
@@ -50,15 +50,21 @@ src/
 ├── lib/
 │   ├── data/
 │   │   ├── repository.ts    interface every storage backend implements
+│   │   ├── DataProvider.tsx loads data once, useCollection() hook
 │   │   ├── localRepo.ts     on-device version
-│   │   └── supabaseRepo.ts  cloud version
+│   │   └── supabaseRepo.ts  (phase 2) cloud version
 │   ├── types.ts             shared data models
 │   ├── format.ts            dates, times, baby age
 │   └── supabase.ts          client setup
 └── main.tsx
 
-supabase/migrations/         database tables + security rules (SQL)
-tests/                       unit tests (Vitest) + e2e (Playwright)
+supabase/migrations/         (phase 2) database tables + security rules (SQL)
+```
+
+Unit tests (Vitest) sit next to the file they test, e.g. `patterns.ts` → `patterns.test.ts`.
+Run them with `npm test`.
+
+```
 ```
 
 ### Inside one feature folder (example: feeding)
@@ -73,7 +79,8 @@ features/feeding/
 │   └── FeedList.tsx
 ├── useFeedings.ts           list / add / delete via the repository
 ├── useFeedTimer.ts          running timer that survives app close
-└── feeding.test.ts
+├── feedingTypes.ts          labels + duration helpers
+└── feedingTypes.test.ts
 ```
 
 ## 3. Data model
@@ -108,14 +115,22 @@ Every table gets a security rule so people only read and write their own rows:
 
 | Phase | Goal | Main code changes |
 |---|---|---|
-| **1. MVP** ✅ | Core tracking on one device | Done (flat `pages/` structure) |
-| **1.5 Restructure** | Move to the feature folders above | Split pages into `features/*`, add `components/ui`, add the repository interface, add tests |
+| **1. MVP** ✅ | Core tracking on one device | Done |
+| **1.5 Restructure** ✅ | Move to the feature folders above | Done: `features/*`, `components/ui`, repository interface, unit tests |
 | **2. Accounts** | Sign-in and sync across devices | `features/auth`, `supabaseRepo.ts`, `supabase/migrations`, a one-time import of on-device data |
 | **3. Reminders** | Gentle check-in nudges | Installable app (PWA), `features/reminders` |
 | **4. Calm library** | Audio meditations, sleep sounds | `features/library`, audio files in Supabase Storage |
 | **5. Pregnancy mode** | Bump journal before birth | `stage` on profile, `features/pregnancy`, switches to newborn mode at birth |
 
-## 6. Ground rules
+## 6. Adding a new feature (recipe)
+
+1. Add the data shape to `lib/types.ts` (and to `AppData` if it's stored).
+2. Add a collection to `Repository` and implement it in `localRepo.ts`.
+3. Create `features/<name>/` with `use<Name>.ts` (wraps `useCollection`), `<Name>Page.tsx`, and `components/`.
+4. Add the route to `app/routes.ts` and `app/App.tsx`.
+5. Put pure logic in its own file and test it next to that file.
+
+## 7. Ground rules
 
 - **Privacy first:** private by default, export and delete always available, no analytics on journal text.
 - **No medical claims:** no screen interprets moods or tells anyone how to feed. Support content is reviewed by a professional.

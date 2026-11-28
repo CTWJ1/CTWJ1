@@ -1,8 +1,10 @@
+// Shared data shapes. These map 1:1 to the planned Supabase tables.
+
 export type Mood = 1 | 2 | 3 | 4 | 5;
 
 export interface CheckIn {
   id: string;
-  createdAt: string; // ISO
+  createdAt: string; // ISO timestamp
   mood: Mood;
   stress: number; // 0-10
   sleepHours?: number;
@@ -12,6 +14,7 @@ export interface CheckIn {
 export interface JournalEntry {
   id: string;
   createdAt: string;
+  updatedAt?: string;
   prompt?: string;
   body: string;
 }
@@ -27,26 +30,18 @@ export interface Feeding {
   note?: string;
 }
 
+export interface Profile {
+  name?: string;
+  babyName?: string;
+  babyBirthDate?: string; // YYYY-MM-DD
+}
+
 export interface AppData {
   version: 1;
   checkIns: CheckIn[];
   journal: JournalEntry[];
   feedings: Feeding[];
-  profile: { name?: string; babyName?: string; babyBirthDate?: string };
+  profile: Profile;
 }
 
-export const MOODS: { value: Mood; emoji: string; label: string }[] = [
-  { value: 1, emoji: "😢", label: "Really hard" },
-  { value: 2, emoji: "😟", label: "Low" },
-  { value: 3, emoji: "😐", label: "Okay" },
-  { value: 4, emoji: "🙂", label: "Good" },
-  { value: 5, emoji: "😊", label: "Great" },
-];
-
-export const FEEDING_LABELS: Record<FeedingType, string> = {
-  "breast-left": "Breast (left)",
-  "breast-right": "Breast (right)",
-  bottle: "Bottle",
-  pumping: "Pumping",
-  solids: "Solids",
-};
+export const emptyData = (): AppData => ({ version: 1, checkIns: [], journal: [], feedings: [], profile: {} });

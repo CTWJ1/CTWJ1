@@ -21,13 +21,14 @@ A calm, supportive postpartum wellness app for mothers and their newborns: part 
 
 React 18 + TypeScript + Vite + Tailwind CSS (the same base stack Lovable generates).
 
-Data is stored **only on the device** (`localStorage`) through one module, `src/lib/store.tsx`. Every screen goes through `useStore()`, so moving to Supabase later only means changing that file.
+Data is stored **only on the device** (`localStorage`). Screens never touch storage directly: they go through the `Repository` interface in `src/lib/data/`, so moving to Supabase means writing one new repository file and switching it in `src/app/providers.tsx`.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
+npm test         # unit tests
 npm run build    # production build in dist/
 ```
 
@@ -35,12 +36,16 @@ npm run build    # production build in dist/
 
 ```
 src/
-  lib/types.ts        data models (CheckIn, JournalEntry, Feeding)
-  lib/store.tsx       storage + actions (swap for Supabase here)
+  app/                App, routes, providers (choose the storage backend here)
+  components/ui/      Button, Card, Chip, Field/Input/TextArea, PageHeader
+  components/layout/  AppShell, BottomNav, Disclaimer
+  features/           today, checkin, journal, feeding, breathe, timeline, support, settings
+  lib/types.ts        data models
+  lib/data/           Repository interface, on-device repo, DataProvider + useCollection
   lib/format.ts       date/time helpers
-  components/         Layout (header + bottom nav), Disclaimer
-  pages/              Home, CheckIn, Journal, Feeding, Breathe, Timeline, Support, Settings
 ```
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full plan and the recipe for adding a feature.
 
 ## Roadmap
 
